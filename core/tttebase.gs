@@ -133,6 +133,9 @@ class TTTEBase isclass TTTEHelpers
   //Headcode stuff
   public Asset headlight_asset;      // headlight asset used by the loco
   public int m_headCode = 0;   // Stores the current state of the headcode lamps
+  
+  bool m_bUsesForwardPlusHeadlights = false;
+  public bool UsesForwardPlusHeadlights() { return m_bUsesForwardPlusHeadlights; }
 
   //Livery stuff
   Asset textureSet; // Texture asset we will use to grab the textures
@@ -1168,6 +1171,18 @@ class TTTEBase isclass TTTEHelpers
     if(SoupHasTag(KUIDTable, "coupler_coupled")) coupler_coupled = asset.FindAsset("coupler_coupled");
 
     if(SoupHasTag(KUIDTable, "lamp")) headlight_asset = asset.FindAsset("lamp");
+
+    if (headlight_asset and headlight_asset.SupportsTrainzBuildVersion(5.9))
+    {
+      m_bUsesForwardPlusHeadlights = true;
+
+      // Disable the native headlight.
+      self.SetHeadlightColor(0.0, 0.0, 0.0);
+    }
+    else
+    {
+      m_bUsesForwardPlusHeadlights = false;
+    }
 
     if(SoupHasTag(KUIDTable, "liveries")) textureSet = asset.FindAsset("liveries"); // Grab the textures we need for the livery swapping
 

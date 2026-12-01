@@ -676,20 +676,32 @@ class TTTELocomotive isclass Locomotive, TTTEBase
         if(highbeam_state) // Highbeams are on
         {
           headlightMeshObject.SetFXTextureReplacementTexture("lights_parameter", "marklin_frontlamp_handle_emissive/lamp_on_parameter.texture");
+        
+          headlightMeshObject.SetMeshVisible("highbeam-fx", true, 0.0);
+          headlightMeshObject.SetMeshVisible("headlight-fx", false, 0.0);
         }
         else // Highbeams are off
         {
           headlightMeshObject.SetFXTextureReplacementTexture("lights_parameter", "marklin_frontlamp_handle_emissive/lamp_on_parameter.texture");
+
+          headlightMeshObject.SetMeshVisible("highbeam-fx", false, 0.0);
+          headlightMeshObject.SetMeshVisible("headlight-fx", true, 0.0);
         }
       }
       else // Headlights are off
       {
         headlightMeshObject.SetFXTextureReplacementTexture("lights_parameter", "marklin_frontlamp_handle_emissive/lamp_parameter.texture");
+
+        headlightMeshObject.SetMeshVisible("highbeam-fx", false, 0.0);
+        headlightMeshObject.SetMeshVisible("headlight-fx", false, 0.0);
       }
     }
     else // We may be another train in the consist. Since we aren't the head unit, shut off any lights that may exist.
     {
       headlightMeshObject.SetFXTextureReplacementTexture("lights_parameter", "marklin_frontlamp_handle_emissive/lamp_parameter.texture");
+
+      headlightMeshObject.SetMeshVisible("highbeam-fx", false, 0.0);
+      headlightMeshObject.SetMeshVisible("headlight-fx", false, 0.0);
     }
   }
 

@@ -109,68 +109,74 @@ class LampMenu isclass CustomScriptMenu
     output.Print("</a>"); // Easter egg link
 
     output.Print("<br>");
-    output.Print(base.LabeledCheckbox("live://animate-light", b_AnimatedLight, "Animated Light"));
-    if (b_AnimatedLight)
+    
+    bool bAllowAnimatedLight = !base.UsesForwardPlusHeadlights();
+
+    if (bAllowAnimatedLight)
     {
-      output.Print("<table width=100%>");
-
-      output.Print("<tr><td>");
-      output.Print("<label>R</label>");
-      output.Print("</td></tr>");
-
-      output.Print("<tr><td>");
-      output.Print("<trainz-object style=slider horizontal theme=ttte-slider width=100% height=32 id='headlight-r' min=0.0 max=1.0 value=1.0 page-size=0.001 draw-marks=0 draw-lines=0></trainz-object>");
-      output.Print("</td></tr>");
-
-      output.Print("<tr><td>");
-      output.Print("<label>G</label>");
-      output.Print("</td></tr>");
-
-      output.Print("<tr><td>");
-      output.Print("<trainz-object style=slider horizontal theme=ttte-slider width=100% height=32 id='headlight-g' min=0.0 max=1.0 value=1.0 page-size=0.001 draw-marks=0 draw-lines=0></trainz-object>");
-      output.Print("</td></tr>");
-
-      output.Print("<tr><td>");
-      output.Print("<label>B</label>");
-      output.Print("</td></tr>");
-
-      output.Print("<tr><td>");
-      output.Print("<trainz-object style=slider horizontal theme=ttte-slider width=100% height=32 id='headlight-b' min=0.0 max=1.0 value=1.0 page-size=0.001 draw-marks=0 draw-lines=0></trainz-object>");
-      output.Print("</td></tr>");
-
-      output.Print("<tr><td>");
-      output.Print("<label>Intensity</label>");
-      output.Print("</td></tr>");
-
-      output.Print("<tr><td>");
-      output.Print("<trainz-object style=slider horizontal theme=ttte-slider width=100% height=32 id='headlight-intensity' min=0.0 max=4.0 value=1.0 page-size=0.001 draw-marks=0 draw-lines=0></trainz-object>");
-      output.Print("</td></tr>");
-
-      output.Print("</table>");
-      
-      output.Print("<br>");
-
-      // Light styles.
-      output.Print("<table width=100%>");
-      // output.Print("<tr> <td width='300'></td> </tr>");
-      int i;
-
-      bool rowParity = false;
-      for (i = 0; i < LightStyle.Count(); i++)
+      output.Print(base.LabeledCheckbox("live://animate-light", b_AnimatedLight, "Animated Light"));
+      if (b_AnimatedLight)
       {
-        rowParity = !rowParity;
-        if (rowParity)
-          output.Print("<tr bgcolor=" + Colors.Primary + ">");
-        else
-          output.Print("<tr bgcolor=" + Colors.PrimaryDark + ">");
+        output.Print("<table width=100%>");
 
-        output.Print("<td>");
-        output.Print(base.LabeledRadio("live://set-lightstyle/" + (string)i, (base.lightStyle == i), LightStyle.GetName(i)));
-        output.Print("</td>");
+        output.Print("<tr><td>");
+        output.Print("<label>R</label>");
+        output.Print("</td></tr>");
 
-        output.Print("</tr>");
+        output.Print("<tr><td>");
+        output.Print("<trainz-object style=slider horizontal theme=ttte-slider width=100% height=32 id='headlight-r' min=0.0 max=1.0 value=1.0 page-size=0.001 draw-marks=0 draw-lines=0></trainz-object>");
+        output.Print("</td></tr>");
+
+        output.Print("<tr><td>");
+        output.Print("<label>G</label>");
+        output.Print("</td></tr>");
+
+        output.Print("<tr><td>");
+        output.Print("<trainz-object style=slider horizontal theme=ttte-slider width=100% height=32 id='headlight-g' min=0.0 max=1.0 value=1.0 page-size=0.001 draw-marks=0 draw-lines=0></trainz-object>");
+        output.Print("</td></tr>");
+
+        output.Print("<tr><td>");
+        output.Print("<label>B</label>");
+        output.Print("</td></tr>");
+
+        output.Print("<tr><td>");
+        output.Print("<trainz-object style=slider horizontal theme=ttte-slider width=100% height=32 id='headlight-b' min=0.0 max=1.0 value=1.0 page-size=0.001 draw-marks=0 draw-lines=0></trainz-object>");
+        output.Print("</td></tr>");
+
+        output.Print("<tr><td>");
+        output.Print("<label>Intensity</label>");
+        output.Print("</td></tr>");
+
+        output.Print("<tr><td>");
+        output.Print("<trainz-object style=slider horizontal theme=ttte-slider width=100% height=32 id='headlight-intensity' min=0.0 max=4.0 value=1.0 page-size=0.001 draw-marks=0 draw-lines=0></trainz-object>");
+        output.Print("</td></tr>");
+
+        output.Print("</table>");
+        
+        output.Print("<br>");
+
+        // Light styles.
+        output.Print("<table width=100%>");
+        // output.Print("<tr> <td width='300'></td> </tr>");
+        int i;
+
+        bool rowParity = false;
+        for (i = 0; i < LightStyle.Count(); i++)
+        {
+          rowParity = !rowParity;
+          if (rowParity)
+            output.Print("<tr bgcolor=" + Colors.Primary + ">");
+          else
+            output.Print("<tr bgcolor=" + Colors.PrimaryDark + ">");
+
+          output.Print("<td>");
+          output.Print(base.LabeledRadio("live://set-lightstyle/" + (string)i, (base.lightStyle == i), LightStyle.GetName(i)));
+          output.Print("</td>");
+
+          output.Print("</tr>");
+        }
+        output.Print("</table>");
       }
-      output.Print("</table>");
     }
 
     if(base.ExtraLampsContainer and base.ExtraLampsContainer.CountTags())
