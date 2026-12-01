@@ -7,6 +7,35 @@ class LiveryMenu isclass CustomScriptMenu
   
   int overrideSelection = -1;
 
+  string GetLicenseHTML()
+  {
+    HTMLBuffer output = HTMLBufferStatic.Construct();
+    output.Print("<html><body>");
+
+    if (base.myConfig)
+    {
+      string license = base.myConfig.GetNamedTag("license");
+      if (license and license != "")
+      {
+        output.Print("<table cellpadding=4><tr><td width=100% bgcolor=" + Colors.DarkGray + ">");
+
+        output.Print("<font shadow face='Courier New' size=-2>");
+        output.Escape(license);
+        output.Print("</font>");
+
+        output.Print("</td></tr></table>");
+      }
+    }
+
+    output.Print("</body></html>");
+    return output.AsString();
+  }
+
+  public void PostRefresh()
+  {
+    base.popup.SetElementProperty("license", "html", GetLicenseHTML());
+  }
+
   public string GetMenuHTML()
   {
     HTMLBuffer output = HTMLBufferStatic.Construct();
@@ -105,10 +134,25 @@ class LiveryMenu isclass CustomScriptMenu
     if (overrideSelection >= 0)
     {
       // Show the override options.
+      int numOverrides = base.GetMaterialPaletteSize();
 
-      // TODO: Don't hardcode this.
-      int numOverrides = 148;
+      output.Print("<label><b>NOTE: Certain creators may have policies against reskinning.</label>");
+      output.Print("<br>");
 
+      if (base.myConfig)
+      {
+        string license = base.myConfig.GetNamedTag("license");
+        if (license and license != "")
+        {
+          output.Print("<label><b>Check the license text before continuing:</label>");
+          output.Print("<br>");
+
+          output.Print("<trainz-object style=browser id='license' width=90% height=200></trainz-object>");
+          output.Print("<br>");
+          output.Print("<br>");
+        }
+      }
+      
       int numColumns = 8;
       int numRows = (numOverrides + numColumns - 1) / numColumns;
 
@@ -119,7 +163,10 @@ class LiveryMenu isclass CustomScriptMenu
         output.Print("<br>");
       }
 
-      output.Print("<table cellpadding=2 cellspacing=2>");
+      output.Print(base.LabeledCheckbox("live://property/affect-albedo", base.m_bOverridesAffectAlbedo, "Modify Albedo"));
+      output.Print(base.LabeledCheckbox("live://property/affect-parameter", base.m_bOverridesAffectParameters, "Modify Parameters"));
+
+      output.Print("<table cellpadding=2 cellspacing=1>");
 
       int row;
       int col;
@@ -149,7 +196,7 @@ class LiveryMenu isclass CustomScriptMenu
           if (!bIsSelected)
             output.Print("<a href='live://override_set/" + textureIndex + "'>");
 
-          output.Print("<img texturegroup='<kuid:414976:100034>' textureindex=" + (string)textureIndex + " width=24 height=24>");
+          output.Print("<img texturegroup='<kuid:414976:120000>' textureindex=" + (string)textureIndex + " width=24 height=24>");
 
           if(!bIsSelected)
             output.Print("</a>");
@@ -209,6 +256,16 @@ class LiveryMenu isclass CustomScriptMenu
     else if(cmd == "live://override_clear")
     {
       base.OverrideMaterial(overrideSelection, null, 0, 3);
+    }
+    else if (cmd == "live://property/affect-albedo")
+    {
+      base.m_bOverridesAffectAlbedo = !base.m_bOverridesAffectAlbedo;
+      base.ConfigureSkins();
+    }
+    else if (cmd == "live://property/affect-parameter")
+    {
+      base.m_bOverridesAffectParameters = !base.m_bOverridesAffectParameters;
+      base.ConfigureSkins();
     }
 
     base.RefreshBrowser();

@@ -148,9 +148,14 @@ class TTTEBase isclass TTTEHelpers
   //Livery stuff
   Asset textureSet; // Texture asset we will use to grab the textures
 
+  public bool m_bOverridesAffectAlbedo = true;
+  public bool m_bOverridesAffectParameters = true;
   Asset m_materialsPalette;
   public Asset GetMaterialsPalette() { return m_materialsPalette; }
   MaterialOverride[] m_materialOverrides;
+
+  int m_materialPaletteSize;
+  public int GetMaterialPaletteSize() { return m_materialPaletteSize; }
 
   public int skinSelection; // Integer used to store the current skin of the asset. This will default to zero, unless forced in Init().
   int m_copySkin; // May not be needed..
@@ -876,37 +881,50 @@ class TTTEBase isclass TTTEHelpers
       int textureBase = m_copySkin;
       int maxTextureCount = 3;
 
+      bool bModifyAlbedo = true;
+      bool bModifyParameter = true;
+
       // Does this material have an override?
       if (m_materialOverrides and m_materialOverrides[i])
       {
         textureSource = m_materialOverrides[i].asset;
         textureBase = m_materialOverrides[i].baseTextureIndex;
         maxTextureCount = m_materialOverrides[i].numTextures;
+        if (!m_bOverridesAffectAlbedo)
+          bModifyAlbedo = false;
+        if (!m_bOverridesAffectParameters)
+          bModifyParameter = false;
       }
 
       if(TextureMode == "none")
       {
-        self.SetFXTextureReplacement(TextureName,textureSource,textureBase);
+        if (bModifyAlbedo) self.SetFXTextureReplacement(TextureName,textureSource,textureBase);
+        else self.SetFXTextureReplacement(TextureName,textureSet,m_copySkin);
 
         m_copySkin = m_copySkin + 1;
       }
       else if(TextureMode == "diffusenormal")
       {
-        self.SetFXTextureReplacement(TextureName + "_diffuse",textureSource,textureBase);
+        if (bModifyAlbedo) self.SetFXTextureReplacement(TextureName + "_diffuse",textureSource,textureBase);
+        else self.SetFXTextureReplacement(TextureName + "_diffuse",textureSet,m_copySkin);
 
-        if (maxTextureCount > 1) self.SetFXTextureReplacement(TextureName + "_normal",textureSource,textureBase + 1);
+        if (maxTextureCount > 1 and bModifyParameter) self.SetFXTextureReplacement(TextureName + "_normal",textureSource,textureBase + 1);
+        else if (!bModifyParameter) self.SetFXTextureReplacement(TextureName + "_normal",textureSet,m_copySkin+1);
         else self.SetFXTextureReplacement(TextureName + "_normal",null,0);
 
         m_copySkin = m_copySkin + 2;
       }
       else if(TextureMode == "pbrstandard")
       {
-        self.SetFXTextureReplacement(TextureName + "_albedo",textureSource,textureBase);
+        if (bModifyAlbedo) self.SetFXTextureReplacement(TextureName + "_albedo",textureSource,textureBase);
+        else self.SetFXTextureReplacement(TextureName + "_albedo",textureSet,m_copySkin);
 
-        if (maxTextureCount > 1) self.SetFXTextureReplacement(TextureName + "_normal",textureSource,textureBase + 1);
+        if (maxTextureCount > 1 and bModifyParameter) self.SetFXTextureReplacement(TextureName + "_normal",textureSource,textureBase + 1);
+        else if (!bModifyParameter) self.SetFXTextureReplacement(TextureName + "_normal",textureSet,m_copySkin+1);
         else self.SetFXTextureReplacement(TextureName + "_normal",null,0);
         
-        if (maxTextureCount > 2) self.SetFXTextureReplacement(TextureName + "_parameter",textureSource,textureBase + 2);
+        if (maxTextureCount > 2 and bModifyParameter) self.SetFXTextureReplacement(TextureName + "_parameter",textureSource,textureBase + 2);
+        else if (!bModifyParameter) self.SetFXTextureReplacement(TextureName + "_parameter",textureSet,m_copySkin+2);
         else self.SetFXTextureReplacement(TextureName + "_parameter",null,0);
         
         m_copySkin = m_copySkin + 3;
@@ -1207,6 +1225,20 @@ class TTTEBase isclass TTTEHelpers
     }
   }
 
+  thread void LoadMaterialsPalette()
+  {
+    AsyncQueryHelper query = m_materialsPalette.CacheConfigSoup();
+    query.SynchronouslyWaitForResults();
+
+    int ec = query.GetQueryErrorCode();
+
+    if (!query.IsErrorCode(ec))
+    {
+      Soup config = m_materialsPalette.GetConfigSoup();
+      m_materialPaletteSize = config.GetNamedSoup("textures").CountTags() / 3;
+    }
+  }
+
   public void BaseInit(Asset asset)
   {
     TTTELocoLibrary = cast<tttelib>World.GetLibrary(asset.LookupKUIDTable("tttelocomotive"));
@@ -1217,6 +1249,11 @@ class TTTEBase isclass TTTEHelpers
     if (TTTELocoLibrary)
     {
       m_materialsPalette = TTTELocoLibrary.GetMaterialsAsset();
+
+      if (m_materialsPalette)
+      {
+        LoadMaterialsPalette();
+      }
     }
 
     // TRS22, trainzbuild 5.0

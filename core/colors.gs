@@ -12,4 +12,5 @@ static class Colors
   public define string Yellow = "#FFD65C";
   public define string Red = "#F04E37";
   public define string RedDark = "#D94631";
+  public define string DarkGray = "#242424";
 };

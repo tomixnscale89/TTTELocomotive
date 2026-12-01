@@ -667,6 +667,9 @@ class TTTELocomotive isclass Locomotive, TTTEBase
   // ============================================================================
   void SetLampEffects(MeshObject headlightMeshObject, bool headlighton, bool highbeam_state)
   {
+    if (!headlightMeshObject)
+      return;
+    
     // Will probably change this to a mesh to save on performance (if any impact)
     // It would be better if we can change the texture based on the Mesh Library asset itself, rather than the Lamp MeshObject directory.
     if (me == me.GetMyTrain().GetFrontmostLocomotive())
