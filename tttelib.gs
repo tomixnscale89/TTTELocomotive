@@ -11,6 +11,7 @@ class tttelib isclass Library
   //  FigureManager m_figureManager;
 
   Asset easterEgg_Asset;
+  Asset materials_Asset;
   KUID gameControls_KUID;
 
   public void Init(Asset asset)
@@ -21,6 +22,7 @@ class tttelib isclass Library
     // m_figureManager = cast<FigureManager>(World.GetLibrary(asset.LookupKUIDTable("figure-library")));
 
     easterEgg_Asset = asset.FindAsset("misc-menu");
+    materials_Asset = asset.FindAsset("materials");
     gameControls_KUID = asset.LookupKUIDTable("game-control-settings");
     //OA = GetOnlineAccess();
   }
@@ -38,6 +40,11 @@ class tttelib isclass Library
   public Asset GetEasterEggAsset()
   {
     return easterEgg_Asset;
+  }
+
+  public Asset GetMaterialsAsset()
+  {
+    return materials_Asset;
   }
 
   public TTTEOnline GetOnlineLibrary()

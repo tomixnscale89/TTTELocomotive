@@ -5,6 +5,8 @@ class LiveryMenu isclass CustomScriptMenu
 {
   public bool IsCore() { return true; }
   
+  int overrideSelection = -1;
+
   public string GetMenuHTML()
   {
     HTMLBuffer output = HTMLBufferStatic.Construct();
@@ -41,6 +43,126 @@ class LiveryMenu isclass CustomScriptMenu
       output.Print("</tr>");
     }
     output.Print("</table>");
+
+    output.Print("<br>");
+    output.Print("<h1><b>Overrides</h1>");
+    output.Print("<br>");
+
+    output.Print("<table>");
+    output.Print("<tr> <td width='300'></td> </tr>");
+
+    rowParity = false;
+    for (i = 0; i < base.LiveryTextureOptions.CountTags(); i++)
+    {
+      rowParity = !rowParity;
+      string overrideName = base.LiveryTextureOptions.GetIndexedTagName(i);
+      if (rowParity)
+        output.Print("<tr bgcolor=" + Colors.Primary + ">");
+      else
+        output.Print("<tr bgcolor=" + Colors.PrimaryDark + ">");
+
+      output.Print("<td>");
+
+      if(i != overrideSelection)
+        output.Print("<a href='live://override_select/" + i + "'>");
+
+      output.Print("<label>" + overrideName + "</label>");
+
+      if(i != overrideSelection)
+        output.Print("</a>");
+
+      output.Print("</td>");
+      output.Print("</tr>");
+    }
+
+    for (i = 0; i < base.BogeyLiveryTextureOptions.CountTags(); i++)
+    {
+      rowParity = !rowParity;
+      string overrideName = base.BogeyLiveryTextureOptions.GetIndexedTagName(i);
+      if (rowParity)
+        output.Print("<tr bgcolor=" + Colors.Primary + ">");
+      else
+        output.Print("<tr bgcolor=" + Colors.PrimaryDark + ">");
+
+      output.Print("<td>");
+
+      int overrideIndex = base.LiveryTextureOptions.CountTags() + i;
+
+      if(overrideIndex != overrideSelection)
+        output.Print("<a href='live://override_select/" + overrideIndex + "'>");
+
+      output.Print("<label>" + overrideName + "</label>");
+
+      if(overrideIndex != overrideSelection)
+        output.Print("</a>");
+
+      output.Print("</td>");
+      output.Print("</tr>");
+    }
+    output.Print("</table>");
+
+    output.Print("<br>");
+    if (overrideSelection >= 0)
+    {
+      // Show the override options.
+
+      // TODO: Don't hardcode this.
+      int numOverrides = 148;
+
+      int numColumns = 8;
+      int numRows = (numOverrides + numColumns - 1) / numColumns;
+
+      MaterialOverride override = base.GetMaterialOverride(overrideSelection);
+      if (override)
+      {
+        output.Print("<a href='live://override_clear'><label>Clear Override</label></a>");
+        output.Print("<br>");
+      }
+
+      output.Print("<table cellpadding=2 cellspacing=2>");
+
+      int row;
+      int col;
+      for (row = 0; row < numRows; row++)
+      {
+        output.Print("<tr bgcolor=" + Colors.PrimaryDark + ">");
+
+        for (col = 0; col < numColumns; col++)
+        {
+          int materialIndex = row * numColumns + col;
+          if (materialIndex >= numOverrides)
+            break;
+
+          int textureIndex = materialIndex * 3;
+          
+          bool bIsSelected = false;
+          if (override)
+          {
+            bIsSelected = (override.baseTextureIndex == textureIndex);
+          }
+
+          if (bIsSelected)
+            output.Print("<td bgcolor=" + Colors.White + ">");
+          else
+            output.Print("<td>");
+
+          if (!bIsSelected)
+            output.Print("<a href='live://override_set/" + textureIndex + "'>");
+
+          output.Print("<img texturegroup='<kuid:414976:100034>' textureindex=" + (string)textureIndex + " width=24 height=24>");
+
+          if(!bIsSelected)
+            output.Print("</a>");
+
+          output.Print("</td>");
+        }
+
+        output.Print("</tr>");
+      }
+
+      output.Print("</table>");
+    }
+
     output.Print("</body></html>");
     return output.AsString();
   }
@@ -66,6 +188,27 @@ class LiveryMenu isclass CustomScriptMenu
         base.skinSelection = Str.UnpackInt(command);
         base.ConfigureSkins();
       }
+    }
+    else if(TrainUtil.HasPrefix(cmd, "live://override_select/"))
+    {
+      string command = Str.Tokens(cmd, "live://override_select/")[0];
+      if(command)
+      {
+        overrideSelection = Str.UnpackInt(command);
+      }
+    }
+    else if(TrainUtil.HasPrefix(cmd, "live://override_set/"))
+    {
+      string command = Str.Tokens(cmd, "live://override_set/")[0];
+      if(command)
+      {
+        int baseTextureIndex = Str.UnpackInt(command);
+        base.OverrideMaterial(overrideSelection, base.GetMaterialsPalette(), baseTextureIndex, 3);
+      }
+    }
+    else if(cmd == "live://override_clear")
+    {
+      base.OverrideMaterial(overrideSelection, null, 0, 3);
     }
 
     base.RefreshBrowser();

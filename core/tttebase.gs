@@ -26,6 +26,14 @@ include "easteregg.gs"
 include "tttelocomotive.gs"
 include "tttewagon.gs"
 
+class MaterialOverride
+{
+  public Asset asset;
+  public int baseTextureIndex;
+  public int numTextures;
+};
+
+
 class TTTEBase isclass TTTEHelpers
 {
   public Vehicle self;
@@ -139,6 +147,10 @@ class TTTEBase isclass TTTEHelpers
 
   //Livery stuff
   Asset textureSet; // Texture asset we will use to grab the textures
+
+  Asset m_materialsPalette;
+  public Asset GetMaterialsPalette() { return m_materialsPalette; }
+  MaterialOverride[] m_materialOverrides;
 
   public int skinSelection; // Integer used to store the current skin of the asset. This will default to zero, unless forced in Init().
   int m_copySkin; // May not be needed..
@@ -798,7 +810,8 @@ class TTTEBase isclass TTTEHelpers
   {
 
   }
-  
+
+
   // ============================================================================
   // Name: ConfigureSkins()
   // Parm:  None
@@ -858,22 +871,44 @@ class TTTEBase isclass TTTEHelpers
     {
       string TextureName = LiveryTextureOptions.GetIndexedTagName(i);
       string TextureMode = LiveryTextureOptions.GetNamedTag(TextureName);
+
+      Asset textureSource = textureSet;
+      int textureBase = m_copySkin;
+      int maxTextureCount = 3;
+
+      // Does this material have an override?
+      if (m_materialOverrides and m_materialOverrides[i])
+      {
+        textureSource = m_materialOverrides[i].asset;
+        textureBase = m_materialOverrides[i].baseTextureIndex;
+        maxTextureCount = m_materialOverrides[i].numTextures;
+      }
+
       if(TextureMode == "none")
       {
-        self.SetFXTextureReplacement(TextureName,textureSet,m_copySkin);
+        self.SetFXTextureReplacement(TextureName,textureSource,textureBase);
+
         m_copySkin = m_copySkin + 1;
       }
       else if(TextureMode == "diffusenormal")
       {
-        self.SetFXTextureReplacement(TextureName + "_diffuse",textureSet,m_copySkin);
-        self.SetFXTextureReplacement(TextureName + "_normal",textureSet,m_copySkin + 1);
+        self.SetFXTextureReplacement(TextureName + "_diffuse",textureSource,textureBase);
+
+        if (maxTextureCount > 1) self.SetFXTextureReplacement(TextureName + "_normal",textureSource,textureBase + 1);
+        else self.SetFXTextureReplacement(TextureName + "_normal",null,0);
+
         m_copySkin = m_copySkin + 2;
       }
       else if(TextureMode == "pbrstandard")
       {
-        self.SetFXTextureReplacement(TextureName + "_albedo",textureSet,m_copySkin);
-        self.SetFXTextureReplacement(TextureName + "_normal",textureSet,m_copySkin + 1);
-        self.SetFXTextureReplacement(TextureName + "_parameter",textureSet,m_copySkin + 2);
+        self.SetFXTextureReplacement(TextureName + "_albedo",textureSource,textureBase);
+
+        if (maxTextureCount > 1) self.SetFXTextureReplacement(TextureName + "_normal",textureSource,textureBase + 1);
+        else self.SetFXTextureReplacement(TextureName + "_normal",null,0);
+        
+        if (maxTextureCount > 2) self.SetFXTextureReplacement(TextureName + "_parameter",textureSource,textureBase + 2);
+        else self.SetFXTextureReplacement(TextureName + "_parameter",null,0);
+        
         m_copySkin = m_copySkin + 3;
       }
       else
@@ -897,22 +932,44 @@ class TTTEBase isclass TTTEHelpers
         {
           string TextureName = BogeyLiveryTextureOptions.GetIndexedTagName(i);
           string TextureMode = BogeyLiveryTextureOptions.GetNamedTag(TextureName);
+
+          Asset textureSource = textureSet;
+          int textureBase = m_copySkinBogey;
+          int maxTextureCount = 3;
+
+          // Does this material have an override?
+          int overrideIndex = LiveryTextureOptions.CountTags() + i;
+          if (m_materialOverrides and m_materialOverrides[overrideIndex])
+          {
+            textureSource = m_materialOverrides[overrideIndex].asset;
+            textureBase = m_materialOverrides[overrideIndex].baseTextureIndex;
+            maxTextureCount = m_materialOverrides[overrideIndex].numTextures;
+          }
+
           if(TextureMode == "none")
           {
-            ActiveBogey.SetFXTextureReplacement(TextureName,textureSet,m_copySkinBogey);
+            ActiveBogey.SetFXTextureReplacement(TextureName,textureSource,textureBase);
+
             m_copySkinBogey = m_copySkinBogey + 1;
           }
           else if(TextureMode == "diffusenormal")
           {
-            ActiveBogey.SetFXTextureReplacement(TextureName + "_diffuse",textureSet,m_copySkinBogey);
-            ActiveBogey.SetFXTextureReplacement(TextureName + "_normal",textureSet,m_copySkinBogey + 1);
+            ActiveBogey.SetFXTextureReplacement(TextureName + "_diffuse",textureSource,textureBase);
+
+            if (maxTextureCount > 1) ActiveBogey.SetFXTextureReplacement(TextureName + "_normal",textureSource,textureBase + 1);
+            else ActiveBogey.SetFXTextureReplacement(TextureName + "_normal",null,0);
+
             m_copySkinBogey = m_copySkinBogey + 2;
           }
           else if(TextureMode == "pbrstandard")
           {
-            ActiveBogey.SetFXTextureReplacement(TextureName + "_albedo",textureSet,m_copySkinBogey);
-            ActiveBogey.SetFXTextureReplacement(TextureName + "_normal",textureSet,m_copySkinBogey + 1);
-            ActiveBogey.SetFXTextureReplacement(TextureName + "_parameter",textureSet,m_copySkinBogey + 2);
+            ActiveBogey.SetFXTextureReplacement(TextureName + "_albedo",textureSource,textureBase);
+            if (maxTextureCount > 1) ActiveBogey.SetFXTextureReplacement(TextureName + "_normal",textureSource,textureBase + 1);
+            else ActiveBogey.SetFXTextureReplacement(TextureName + "_normal",null,0);
+
+            if (maxTextureCount > 2) ActiveBogey.SetFXTextureReplacement(TextureName + "_parameter",textureSource,textureBase + 2);
+            else ActiveBogey.SetFXTextureReplacement(TextureName + "_parameter",null,0);
+
             m_copySkinBogey = m_copySkinBogey + 3;
           }
           else
@@ -923,6 +980,39 @@ class TTTEBase isclass TTTEHelpers
       }
     }
   }
+
+    
+  // ============================================================================
+  // Name: OverrideMaterial()
+  // Parm: .
+  // Desc: Override a material.
+  // ============================================================================
+  public void OverrideMaterial(int materialIndex, Asset materialAsset, int baseTextureIndex, int materialTextureCount)
+  {
+    if (!m_materialOverrides or materialIndex < 0 or materialIndex >= m_materialOverrides.size())
+      return;
+    
+    MaterialOverride override = null;
+    if (materialAsset)
+    {
+      override = new MaterialOverride();
+      override.asset = materialAsset;
+      override.baseTextureIndex = baseTextureIndex;
+      override.numTextures = materialTextureCount;
+    }
+
+    m_materialOverrides[materialIndex] = override;
+    ConfigureSkins();
+  }
+
+  public MaterialOverride GetMaterialOverride(int materialIndex)
+  {
+    if (!m_materialOverrides or materialIndex < 0 or materialIndex >= m_materialOverrides.size())
+      return null;
+
+    return m_materialOverrides[materialIndex];
+  }
+
 
   // ============================================================================
   // Name: ConfigureFaces()
@@ -1124,6 +1214,11 @@ class TTTEBase isclass TTTEHelpers
     ScriptAsset = World.GetLibrary(asset.LookupKUIDTable("tttelocomotive")).GetAsset();
     myConfig = asset.GetConfigSoup();
     
+    if (TTTELocoLibrary)
+    {
+      m_materialsPalette = TTTELocoLibrary.GetMaterialsAsset();
+    }
+
     // TRS22, trainzbuild 5.0
     // at some point switch to this
     // myConfig = asset.GetConfigSoupCached();
@@ -1185,6 +1280,18 @@ class TTTEBase isclass TTTEHelpers
     }
 
     if(SoupHasTag(KUIDTable, "liveries")) textureSet = asset.FindAsset("liveries"); // Grab the textures we need for the livery swapping
+
+    int numMaterialOverrides = 0;
+    if (LiveryTextureOptions)
+    {
+      numMaterialOverrides = numMaterialOverrides + LiveryTextureOptions.CountTags();
+    }
+    if (BogeyLiveryTextureOptions)
+    {
+      numMaterialOverrides = numMaterialOverrides + BogeyLiveryTextureOptions.CountTags();
+    }
+
+    m_materialOverrides = new MaterialOverride[numMaterialOverrides];
 
     LoadMeshEffects();
   }
