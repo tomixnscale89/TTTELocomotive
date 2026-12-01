@@ -147,7 +147,7 @@ class LiveryMenu isclass CustomScriptMenu
           output.Print("<label><b>Check the license text before continuing:</label>");
           output.Print("<br>");
 
-          output.Print("<trainz-object style=browser id='license' width=90% height=200></trainz-object>");
+          output.Print("<trainz-object style=browser id='license' width=90% height=150></trainz-object>");
           output.Print("<br>");
           output.Print("<br>");
         }
