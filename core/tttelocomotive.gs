@@ -1393,8 +1393,11 @@ class TTTELocomotive isclass Locomotive, TTTEBase
       SetMeshTranslation("eye_r", translateX, 0.0, translateZ);
     }
 
-    SetMeshOrientation("eye_l", x, y, z);
-		SetMeshOrientation("eye_r", x, y, z);
+    float leftFactor = 1.0 - leftEyeLaziness;
+    float rightFactor = 1.0 - rightEyeLaziness;
+    
+    SetMeshOrientation("eye_l", x * leftFactor, y * leftFactor, z * leftFactor);
+		SetMeshOrientation("eye_r", x * rightFactor, y * rightFactor, z * rightFactor);
 	}
 
   // ============================================================================
@@ -1502,6 +1505,9 @@ class TTTELocomotive isclass Locomotive, TTTEBase
           eyeX = Str.ToFloat(popup.GetElementProperty("eyeX", "value")) * Math.PI / 180;
           eyeY = Str.ToFloat(popup.GetElementProperty("eyeY", "value")) * Math.PI / 180;
           eyeZ = Str.ToFloat(popup.GetElementProperty("eyeZ", "value")) * Math.PI / 180;
+
+          leftEyeLaziness = Str.ToFloat(popup.GetElementProperty("left-laziness", "value"));
+          rightEyeLaziness = Str.ToFloat(popup.GetElementProperty("right-laziness", "value"));
         }
       }
       else if(eyeLockTarget != null)

@@ -131,6 +131,9 @@ class TTTEBase isclass TTTEHelpers
 	public float eyeX = 0.0; //Left-Right Eye Rotation
 	public float eyeY = 0.0; // Eye Roll
 	public float eyeZ = 0.0; // Up-Down Eye Rotation
+  
+  public float leftEyeLaziness = 0.0;
+  public float rightEyeLaziness = 0.0;
 
   //whether to translate the eyes instead of rotating them
   public bool eyeTranslateX = false;

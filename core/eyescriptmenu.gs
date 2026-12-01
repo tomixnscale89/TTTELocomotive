@@ -31,6 +31,18 @@ class EyeScriptMenu isclass CustomScriptMenu
     output.Print("<trainz-object style=slider horizontal theme=ttte-slider width=100% height=32 id='eyeY' min=-38 max=38 value=0.0 page-size=0></trainz-object>");
     output.Print("</td></tr>");
 
+    output.Print("<tr><td width=100%>");
+    output.Print("<label>Left Eye Laziness:</label>");
+    output.Print("<br>");
+    output.Print("<trainz-object style=slider horizontal theme=ttte-slider width=100% height=32 id='left-laziness' min=0 max=1 value=0.0 page-size=0></trainz-object>");
+    output.Print("</td></tr>");
+
+    output.Print("<tr><td width=100%>");
+    output.Print("<label>Right Eye Laziness:</label>");
+    output.Print("<br>");
+    output.Print("<trainz-object style=slider horizontal theme=ttte-slider width=100% height=32 id='right-laziness' min=0 max=1 value=0.0 page-size=0></trainz-object>");
+    output.Print("</td></tr>");
+    
     //dial is no longer advanced lol
     output.Print("<tr><td>");
     output.Print("<trainz-object style=dial width=100 height=100 id='eyeZ' texture='newdriver/dcc/dcc_controller.tga' min=0.0 max=1.0 valmin=0.0 valmax=360.0 step=0 clickstep=1 value=0.0></trainz-object>");
@@ -63,6 +75,13 @@ class EyeScriptMenu isclass CustomScriptMenu
   	output.Print("</body></html>");
 
   	return output.AsString();
+  }
+
+
+  public void PostRefresh()
+  {
+    base.popup.SetElementProperty("left-laziness", "value", (string)base.leftEyeLaziness);
+    base.popup.SetElementProperty("right-laziness", "value", (string)base.rightEyeLaziness);
   }
 
   public string GetIconKUIDString()
